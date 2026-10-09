@@ -82,6 +82,7 @@ qwen2.5-coder:14b    9ec8897f747e    10 GB    100% GPU     8192       llamacpp  
 ```
 NAME          ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL
 qwen3.5:9b    56671c2ab938    7.7 GB    100% GPU     65536      llamacpp    3 minutes from now
+llama3.1:8b    46e0c10c039e    13 GB    100% GPU     65536      llamacpp    4 minutes from now
 ```
 
 ### 256k
@@ -90,6 +91,17 @@ qwen3.5:9b    56671c2ab938    7.7 GB    100% GPU     65536      llamacpp    3 mi
 NAME          ID              SIZE     PROCESSOR         CONTEXT    RUNNER      UNTIL
 qwen3.5:9b    56671c2ab938    15 GB    9%/91% CPU/GPU    262144     llamacpp    4 minutes from now
 ```
+## メモ
+
+### qwen3.5:9b
+
+思考が長い、Ollama のチャットでは経過が表示される。
+
+### llama3.1:8b
+
+応答早い
+
+
 
 ## 🔍 構造把握・バグ特定フェーズにおけるローカルモデル比較マップ
 
