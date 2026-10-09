@@ -68,3 +68,11 @@ qwen2.5-coder:1.5b    d7372fd82851    1.4 GB    100% GPU     8192       llamacpp
 qwen2.5-coder:7b    dae161e27b0e    5.1 GB    100% GPU     8192       llamacpp    4 minutes from now
 qwen2.5-coder:14b    9ec8897f747e    10 GB    100% GPU     8192       llamacpp    4 minutes from now
 ```
+
+#### qwen3-coder:30b
+
+メモリ不足
+
+```
+500 Internal Server Error: llama-server reported out-of-memory during startup: ggml_vulkan: Failed to allocate pinned memory (vk::Device::allocateMemory: ErrorOutOfDeviceMemory) ggml_vulkan: Failed to allocate pinned memory (vk::Device::allocateMemory: ErrorOutOfDeviceMemory) ggml_vulkan: Failed to allocate pinned memory (vk::Device::allocateMemory: ErrorOutOfDeviceMemory) ggml_backend_buft_alloc_buffer_n_default: failed to allocate Vulkan0 buffer of size 805306368 llama_init_from_model: failed to initialize the context: failed to allocate buffer for kv cache
+```
