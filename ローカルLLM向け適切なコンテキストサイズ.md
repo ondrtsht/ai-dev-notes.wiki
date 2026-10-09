@@ -77,6 +77,13 @@ qwen2.5-coder:14b    9ec8897f747e    10 GB    100% GPU     8192       llamacpp  
 500 Internal Server Error: llama-server reported out-of-memory during startup: ggml_vulkan: Failed to allocate pinned memory (vk::Device::allocateMemory: ErrorOutOfDeviceMemory) ggml_vulkan: Failed to allocate pinned memory (vk::Device::allocateMemory: ErrorOutOfDeviceMemory) ggml_vulkan: Failed to allocate pinned memory (vk::Device::allocateMemory: ErrorOutOfDeviceMemory) ggml_backend_buft_alloc_buffer_n_default: failed to allocate Vulkan0 buffer of size 805306368 llama_init_from_model: failed to initialize the context: failed to allocate buffer for kv cache
 ```
 
+### 256k
+
+```
+NAME          ID              SIZE     PROCESSOR         CONTEXT    RUNNER      UNTIL
+qwen3.5:9b    56671c2ab938    15 GB    9%/91% CPU/GPU    262144     llamacpp    4 minutes from now
+```
+
 ## 🔍 構造把握・バグ特定フェーズにおけるローカルモデル比較マップ
 
 プロジェクト全体の俯瞰、アーキテクチャの設計レビュー、および長大な文脈からのバグ特定（根本原因分析）を行うための、メモリ32GB環境向け選定ガイドです。
