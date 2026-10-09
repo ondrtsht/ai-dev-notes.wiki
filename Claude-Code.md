@@ -1,4 +1,6 @@
 
+* Amazon Bedrock 上の Claude Code
+  * https://code.claude.com/docs/ja/amazon-bedrock
 
 https://code.claude.com/docs/ja/vs-code
 
