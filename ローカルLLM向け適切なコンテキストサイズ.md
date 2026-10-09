@@ -56,3 +56,15 @@ ollama run custom-coder
 #### ③ 運用上の注意点
 * **7B〜8Bクラス ＋ コンテキスト8k〜16k** の組み合わせであれば、Ryzen 7 8840U環境でも快適な速度で動作します。
 * これを超えてコンテキストを最大（32k以上）にしたり、32B以上の大型モデルをロードすると、メモリ不足（OOM）やスワップ発生による極端な速度低下を招くため注意してください。
+
+
+# 結果メモ
+
+# 8k
+
+```
+NAME                 ID              SIZE     PROCESSOR    CONTEXT    RUNNER      UNTIL
+qwen2.5-coder:1.5b    d7372fd82851    1.4 GB    100% GPU     8192       llamacpp    4 minutes from now
+qwen2.5-coder:7b    dae161e27b0e    5.1 GB    100% GPU     8192       llamacpp    4 minutes from now
+qwen2.5-coder:14b    9ec8897f747e    10 GB    100% GPU     8192       llamacpp    4 minutes from now
+```
