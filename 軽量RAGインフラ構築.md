@@ -1,19 +1,20 @@
-# 🚀 【Claude Code】Spring仕様書特化型ローカルRAG構成ガイド（トークン節約モデル）
+# 🚀 Claude Code Spring仕様書特化型ローカルRAG構成ガイド（トークン節約モデル）
 
 ## 1. 概要
-本構成は、RHEL8環境上のVSCodeで動く Claude Code公式拡張機能（または公式CLI） に対し、純粋な Spring Frameworkの正確な公式仕様（生データ） をナレッジとして与えつつ、動的なコンテキスト制御によって 入力トークンを最大90%以上削減 するための軽量RAGインフラ構築手順である。
+本構成は、RHEL8環境上のVSCodeで動く **Claude Code公式拡張機能（または公式CLI）** に対し、純粋な **Spring Frameworkの正確な公式仕様（生データ）** をナレッジとして与えつつ、動的なコンテキスト制御によって **入力トークンを最大90%以上削減** するための軽量RAGインフラ構築手順である。
 
 重たいGUIツール（Dify等）や複雑なベクトルDBを常時起動させることなく、Claudeの最新のコア機能と軽量なローカルMCPサーバーのみで完結させる。
 
 ### 📌 期待効果
-* 仕様漏れの防止（100%正確）： 圧縮や要約を挟まないため、マイナーなアノテーションやエッジケースの仕様も完全に網羅。
-* トークンの極限削減： フォルダ丸ごとの読み込み（数十万〜数百万トークン）を完全遮断。Claudeが「今必要な数行〜数枚 of ファイル」だけを動的にロード。
-* RHEL8最適化： 全てNode.js（stdio通信）ベースの軽量プロセスで動作し、コンテナ管理のオーバーヘッドがない。
+* **仕様漏れの防止（100%正確）：** 圧縮や要約を挟まないため、マイナーなアノテーションやエッジケースの仕様も完全に網羅。
+* **トークンの極限削減：** フォルダ丸ごとの読み込み（数十万〜数百万トークン）を完全遮断。Claudeが「今必要な数行〜数枚のファイル」だけを動的にロード。
+* **RHEL8最適化：** 全てNode.js（stdio通信）ベースの軽量プロセスで動作し、コンテナ管理のオーバーヘッドがない。
 
 ---
 
 ## 2. アーキテクチャ
 
+```text
 [VSCode / Claude Code] (ENABLE_TOOL_SEARCH=true)
        │
        ▼ (必要な時だけ動的にツール呼び出し / stdio通信)
@@ -21,6 +22,7 @@
        │
        ▼ (ピンポイントで該当ファイルを読み込み)
 [framework-docs/ (*.adoc)] (Spring公式仕様書・生データ)
+```
 
 ---
 
@@ -29,57 +31,64 @@
 ### Step 1: 正確な仕様書データの用意
 GitHubの公式リポジトリから、Spring Bootに依存しない純粋なコア仕様（生テキスト）を取得する。
 
-[実行コマンド]
+```bash
+# 1. 任意の作業用ディレクトリに移動
 cd /path/to/your-project
 
+# 2. Spring Frameworkのリポジトリからドキュメントフォルダだけをクローン
 git clone --depth 1 --sparse https://github.com
 cd spring-framework
 git sparse-checkout set framework-docs
 cd ..
 
+# 3. 必要なフォルダだけをプロジェクトのローカルに配置
 mv spring-framework/framework-docs ./framework-docs
 rm -rf spring-framework
-
+```
 
 ### Step 2: 自動スキャン（トークン浪費）の防御壁を設定
 Claude Codeが起動時やバックグラウンドでフォルダ内を総当たり（grepなど）するのを防ぐため、無視リストを設定する。
 
-プロジェクトルートに「 .copilotignore 」または「 .gitignore 」を作成し、以下を追記する。
+プロジェクトルートに `.copilotignore` または `.gitignore` を作成し、以下の内容を追記する。
 
+```text
 # Claude / Copilot のバックグラウンドスキャンを防止（トークン節約）
 framework-docs/
-
+```
 
 ### Step 3: トークン動的検索モードの有効化 (RHEL8環境変数)
 Claudeの最新仕様である「ツール動的検索（必要な時だけロードする機能）」を有効化する。
 
-「 ~/.bashrc 」または「 ~/.bash_profile 」に以下を追記し、シェルを再起動（source ~/.bashrc）する。
+`~/.bashrc` または `~/.bash_profile` に以下の環境変数を追記し、シェルを再起動（ `source ~/.bashrc` ）する。
 
+```bash
 # Claude Code起動時、すべてのツール定義をコンテキストに含めず動的に検索させる（トークン大幅節約）
 export ENABLE_TOOL_SEARCH=true
-
+```
 
 ### Step 4: ローカルMCPサーバーの登録
-Claude公式のファイルシステム用MCPサーバー（@modelcontextprotocol/server-filesystem）を利用し、framework-docs フォルダへのアクセス制限付きゲートウェイを開設する。
+Claude公式のファイルシステム用MCPサーバー（@modelcontextprotocol/server-filesystem）を利用し、framework-docsフォルダへのアクセス制限付きゲートウェイを開設する。
 
-VSCodeのターミナル（プロジェクトルート）で以下を実行する。
+VSCodeのターミナル（プロジェクトルート）で以下のコマンドを実行する。
 
+```bash
 claude mcp add spring-spec-router -- npx -y @modelcontextprotocol/server-filesystem /path/to/your-project/framework-docs
+```
 
-※実行後、プロジェクトルートに .mcp.json が自動生成され、指定したフォルダのみがClaudeの「探索可能な道具」として登録される。
+※実行後、プロジェクトルートに `.mcp.json` が自動生成され、指定したフォルダのみがClaudeの「探索可能な道具」として登録される。
 
 ---
 
 ## 4. 運用・プロンプト術
 
-Claude Codeを起動（claude）し、チャットにて指示を行う。人間がファイルを事前に調べていなくても、AI自身が最小のトークンで仕様を特定して作業する。
+Claude Codeを起動（ `claude` コマンドを実行）し、チャットにて指示を行う。人間がファイルを事前に調べていなくても、AI自身が最小のトークンで仕様を特定して作業する。
 
 ### 💬 開発時のプロンプト（指示）例
-「純粋なSpring Framework（Boot禁止）において、JavaConfigを使ってBeanのライフサイクル（初期化・破棄メソッド）を正しく設定するための正確な仕様を、spring-spec-router ツールを使って調べてから、漏れのない正確な実装コードを作成してください。」
+> 「純粋なSpring Framework（Boot禁止）において、JavaConfigを使ってBeanのライフサイクル（初期化・破棄メソッド）を正しく設定するための正確な仕様を、spring-spec-routerツールを使って調べてから、漏れのない正確な実装コードを作成してください。」
 
 ### ⚙️ 裏側でのトークン節約のメカニズム
-1. 初期ロード時： 仕様書の中身を1文字も読み込まないため、ベースコンテキストのトークン消費は 0。
-2. AIの思考： ENABLE_TOOL_SEARCH=true により、Claudeは「Springの仕様が必要だ」と判断した瞬間のみ、裏でMCPツールを呼び出す。
-3. ファイルの特定： ツール経由で framework-docs 内の目次やファイル名（例: core-beans.adoc）だけをまずスキャン（数千トークン）。
-4. ピンポイント抽出： 該当ファイルの該当箇所（数千トークン）のみをコンテキストにロードしてコードを生成。
-5. 結果： フォルダ丸ごと（数百万トークン）を喰わせる一般的なRAGに比べ、95%以上のコスト・トークン削減を達成しながら、公式仕様に100%準拠した成果物が得られる。
+1. **初期ロード時：** 仕様書の中身を1文字も読み込まないため、ベースコンテキストのトークン消費は **0**。
+2. **AIの思考：** `ENABLE_TOOL_SEARCH=true` により、Claudeは「Springの仕様が必要だ」と判断した瞬間のみ、裏でMCPツールを呼び出す。
+3. **ファイルの特定：** ツール経由で `framework-docs` 内の目次やファイル名（例: core-beans.adoc）だけをまずスキャン（数千トークン）。
+4. **ピンポイント抽出：** 該当ファイルの該当箇所（数千トークン）のみをコンテキストにロードしてコードを生成。
+5. **結果：** フォルダ丸ごと（数百万トークン）を喰わせる一般的なRAGに比べ、**95%以上のコスト・トークン削減**を達成しながら、公式仕様に100%準拠した成果物が得られる。
