@@ -85,6 +85,14 @@ qwen3.5:9b    56671c2ab938    7.7 GB    100% GPU     65536      llamacpp    3 mi
 llama3.1:8b    46e0c10c039e    13 GB    100% GPU     65536      llamacpp    4 minutes from now
 ```
 
+#### deepseek-r1:14b 
+
+メモリ不足
+
+```
+500 Internal Server Error: llama-server reported out-of-memory during startup: ggml_backend_buft_alloc_buffer_n_default: failed to allocate Vulkan0 buffer of size 1073741824 llama_init_from_model: failed to initialize the context: failed to allocate buffer for kv cache
+```
+
 ### 256k
 
 ```
