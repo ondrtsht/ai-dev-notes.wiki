@@ -37,21 +37,21 @@ Ollamaのモデルはデフォルトで `2048` (2k) トークンに制限され�
 #### ② Ollamaでの設定手順
 
 * **コマンドラインで一時的に指定する場合:**
-\```bash
+```bash
 ollama run qwen2.5-coder:7b --set parameter num_ctx 8192
-\```
+```
 
 * **Modelfileで永続化する場合:**
 1. 任意の場所に `Modelfile` という名前のファイルを作成し、以下を記述します。
-\```dockerfile
+```dockerfile
 FROM qwen2.5-coder:7b
 PARAMETER num_ctx 16384
-\```
+```
 2. モデルをビルドして実行します。
-\```bash
+```bash
 ollama create custom-coder -f ./Modelfile
 ollama run custom-coder
-\```
+```
 
 #### ③ 運用上の注意点
 * **7B〜8Bクラス ＋ コンテキスト8k〜16k** の組み合わせであれば、Ryzen 7 8840U環境でも快適な速度で動作します。
