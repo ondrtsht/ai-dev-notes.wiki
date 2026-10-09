@@ -58,9 +58,9 @@ ollama run custom-coder
 * これを超えてコンテキストを最大（32k以上）にしたり、32B以上の大型モデルをロードすると、メモリ不足（OOM）やスワップ発生による極端な速度低下を招くため注意してください。
 
 
-# 結果メモ
+## 結果メモ
 
-# 8k
+### 8k
 
 ```
 NAME                 ID              SIZE     PROCESSOR    CONTEXT    RUNNER      UNTIL
