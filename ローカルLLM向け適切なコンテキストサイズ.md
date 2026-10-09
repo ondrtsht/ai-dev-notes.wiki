@@ -76,3 +76,25 @@ qwen2.5-coder:14b    9ec8897f747e    10 GB    100% GPU     8192       llamacpp  
 ```
 500 Internal Server Error: llama-server reported out-of-memory during startup: ggml_vulkan: Failed to allocate pinned memory (vk::Device::allocateMemory: ErrorOutOfDeviceMemory) ggml_vulkan: Failed to allocate pinned memory (vk::Device::allocateMemory: ErrorOutOfDeviceMemory) ggml_vulkan: Failed to allocate pinned memory (vk::Device::allocateMemory: ErrorOutOfDeviceMemory) ggml_backend_buft_alloc_buffer_n_default: failed to allocate Vulkan0 buffer of size 805306368 llama_init_from_model: failed to initialize the context: failed to allocate buffer for kv cache
 ```
+
+## 🔍 構造把握・バグ特定フェーズにおけるローカルモデル比較マップ
+
+プロジェクト全体の俯瞰、アーキテクチャの設計レビュー、および長大な文脈からのバグ特定（根本原因分析）を行うための、メモリ32GB環境向け選定ガイドです。
+
+| モデル名 | 実効コンテキスト長 | 特徴・選ぶべき理由 | メモリ32GB環境での動作感 |
+| :--- | :--- | :--- | :--- |
+| **Qwen 3.5 (9B)** | **262K+** (最大1M+) | **圧倒的な長文読み込み量。** 複数ファイルやフレームワークのソース、大量のログを一発で流し込んで「地図」を作らせるなら現状これ一択。 | 🚀 **爆速・非常に快適**<br>（メモリに余裕があるため、長文でも安定動作） |
+| **DeepSeek-R1-Distill-Qwen-14B** | 128K | **思考（Reasoning）特化型。** `<think>`タグ内部で自問自答し、複雑に入り組んだロジックの矛盾や、再現の難しい難解なバグの根本原因を人間並みに推理する。 | 🐢 **普通（思考時間はかかる）**<br>（回答出力の前に数十秒の思考を挟む） |
+| **Llama-3.1-8B-Instruct** | 128K | **情報の見落としリスクが最小。** Metaの徹底した調整により、128Kの限界までコードを詰め込んでも、特定の関数や依存関係をロストしない驚異的な検索精度を誇る。 | ⚡ **爆速・超快適**<br>（サクサク動き、リソースをほとんど消費しない） |
+| **Mistral-Large (24B量子化版)** | 128K | **高度なシステム設計・言語化。** 複雑なエンタープライズ系アーキテクチャの解説や、多言語が混在する大規模システムのドキュメント解釈能力が高い。 | 🛠️ **やや重量級**<br>（4bit量子化で約15GB消費。単体実行を推奨） |
+
+### 🎯 クイック選定フロー
+
+1. **プロジェクト全体のファイル数が多く、文脈が10万文字を超える場合**
+   👉 `Qwen 3.5 (9B)` で広大なコンテキスト窓を活かして全体像を捉える。
+2. **コードの量は128K以内に収まるが、なぜバグが出るのか原因が全く分からない場合**
+   👉 `DeepSeek-R1-Distill-Qwen-14B` にエラーログとコードを渡し、じっくり推理させる。
+3. **128Kギリギリまでファイルを詰め込み、一字一句見落とさずに依存関係を解析させたい場合**
+   👉 信頼性の高い `Llama-3.1-8B-Instruct` を使用する。
+
+
