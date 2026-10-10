@@ -24,18 +24,54 @@ AI が迷子にならず最速で必要なファイルを探索できるよう�
 
 ## 1. Spring Framework 7.1 ドキュメントとソースの取得
 
-Spring 7.1 の最新リポジトリを取得し、公式リファレンス（HTML）をローカルでビルドします。
+Spring 7.1 の最新[リポジトリ](https://github.com/spring-projects/spring-framework)を取得し、公式リファレンス（HTML）をローカルでビルドします。
 
 ```bash
-# 1. リポジトリをクローン
-git clone https://github.com
-cd spring-framework
+# 1. リポジトリを参照するバージョンでクローン
+cd && mkdir -p git && cd git
+git clone -b v7.1.0-M2 --depth 1 https://github.com/spring-projects/spring-framework.git
+ls ~/git/spring-framework
 
-# 2. main（または 7.1.x）ブランチに切り替え
-git checkout main
+# 2. [gradle](https://gradle.org/releases/) のインストール
+dnf -y install unzip
+curl -L -O https://services.gradle.org/distributions/gradle-9.8.1-bin.zip
+echo "dce76f55f8e251a3a1f130eb12mkdir /usr/local/gradle0f30b3d271de2b76c9b0729d316b5a1b6dc01f gradle-9.8.1-bin.zip" | sha256sum --check
+mkdir /usr/local/gradle
+unzip gradle-9.8.1-bin.zip -d /usr/local/gradle
+ls /usr/local/gradle/gradle-9.8.1
+export GRADLE_HOME=/usr/local/gradle/gradle-9.8.1
+export PATH=$GRADLE_HOME/bin:$PATH
+gradle -v
+tee /etc/profile.d/gradle.sh << 'EOF'
+export GRADLE_HOME=/usr/local/gradle/gradle-9.8.1
+export PATH=$GRADLE_HOME/bin:$PATH
+EOF
+chmod +x /etc/profile.d/gradle.sh
 
 # 3. 公式リファレンスをビルド
-./gradlew :framework-docs:asciidoctor
+dnf install -y java-25-openjdk-devel unzip curl findutils # gradlew 用
+cd ~/git/spring-framework
+./gradlew :framework-docs:assemble
+subscription-manager repos --enable codeready-builder-for-rhel-9-$(arch)-rpms
+dnf install -y https://dl.fedoraproject.org/pub/epel/epel-release-latest-9.noarch.rpm
+dnf install -y pandoc asciidoctor 
+cd ~/git/spring-framework/framework-docs/modules/ROOT/
+root_dir=$(pwd) && find pages -name "*.adoc" -exec sh -c '
+    # 1. ROOT/partials への絶対パスを正しく組み立てて、Antoraマクロを置換した一時ファイルを作成
+    sed -E "s|include::partial\\\$web/(.+)\[|include::'"$root_dir"'/partials/web/\1\[|g; s|include::web:partial\\\$([^\]+).adoc\[|include::'"$root_dir"'/partials/web/\1.adoc\[|g" "$1" > "$1.tmp"
+    
+    # 2. 絶対パスで部品が解決された一時ファイルを Asciidoctor で XML（DocBook）に変換
+    asciidoctor -b docbook "$1.tmp"
+    
+    # 3. XML が無事に生成された場合のみ、Pandoc で最高品質の Markdown に一括変換
+    if [ -f "${1}.tmp.xml" ]; then
+        pandoc -f docbook -t gfm "${1}.tmp.xml" -o "${1%.adoc}.md"
+        rm "${1}.tmp.xml"
+    fi
+    
+    # 4. 作業用の一時ファイルをクリーンアップ
+    rm "$1.tmp"
+' _ {} \;
 ```
 
 ---
