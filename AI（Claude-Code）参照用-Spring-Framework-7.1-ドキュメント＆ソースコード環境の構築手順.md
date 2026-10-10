@@ -2,6 +2,10 @@
 
 このドキュメントでは、**Spring Framework 7.1 (開発版/最新版)** の公式リファレンスと Java ソースコード（実装ロジックや Javadoc）をローカルに抽出し、VS Code の **Claude Code 拡張（MCP Server）** に直接参照させて開発効率を最大化するための手順を解説します。
 
+
+* すでに似たものがある
+  * https://github.com/raifdmueller/asciidoc-mcp
+
 ---
 
 ## 📂 理想的なディレクトリ構造
