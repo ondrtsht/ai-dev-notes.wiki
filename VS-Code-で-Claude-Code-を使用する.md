@@ -17,8 +17,9 @@ cd $HOME\ollama-claude
 # Modelfileを作成（コンテキスト長を32Kに固定）
 @"
 FROM gpt-oss:20b
-PARAMETER num_ctx 32768
+PARAMETER num_ctx 24576
 PARAMETER temperature 0.2
+PARAMETER num_predict 1024
 "@ | Out-File -FilePath Modelfile -Encoding utf8
 
 # 専用モデルをビルド
@@ -33,4 +34,16 @@ $env:ANTHROPIC_AUTH_TOKEN="ollama"
 
 # モデルを指定して起動
 claude --model gpt-oss-claude
+```
+
+```
+function claude-local {
+    param([string]$Model = "gpt-oss-claude")
+    $env:ANTHROPIC_DEFAULT_HAIKU_MODEL = $Model
+    $env:ANTHROPIC_DEFAULT_SONNET_MODEL = $Model
+    $env:ANTHROPIC_DEFAULT_OPUS_MODEL = $Model
+    $env:CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC = "1"
+    $env:DISABLE_AUTOUPDATER = "1"
+    ollama launch claude --model $Model
+}
 ```
