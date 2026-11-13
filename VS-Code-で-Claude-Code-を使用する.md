@@ -6,3 +6,20 @@
 [設定ファイルと優先順位](https://code.claude.com/docs/ja/settings)
 
 [Anthropic compatibility](https://docs.ollama.com/api/anthropic-compatibility)
+
+```powershell
+# 作業用フォルダを作成して移動
+mkdir -p $HOME\ollama-claude
+cd $HOME\ollama-claude
+
+# Modelfileを作成（コンテキスト長を32Kに固定）
+@"
+FROM gpt-oss:20b
+PARAMETER num_ctx 32768
+PARAMETER temperature 0.2
+"@ | Out-File -FilePath Modelfile -Encoding utf8
+
+# 専用モデルをビルド
+ollama create gpt-oss-claude -f Modelfile
+
+```
