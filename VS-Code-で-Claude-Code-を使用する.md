@@ -25,3 +25,12 @@ PARAMETER temperature 0.2
 ollama create gpt-oss-claude -f Modelfile
 
 ```
+
+```
+$env:ANTHROPIC_BASE_URL="http://localhost:11434"
+$env:ANTHROPIC_API_KEY="ollama"
+$env:ANTHROPIC_AUTH_TOKEN="ollama"
+
+# モデルを指定して起動
+claude --model gpt-oss-claude
+```
