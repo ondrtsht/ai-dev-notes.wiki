@@ -44,6 +44,6 @@ function claude-local {
     $env:ANTHROPIC_DEFAULT_OPUS_MODEL = $Model
     $env:CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC = "1"
     $env:DISABLE_AUTOUPDATER = "1"
-    ollama launch claude --model $Model
+    ollama launch claude --model $Model -- --dangerously-skip-permissions
 }
 ```
