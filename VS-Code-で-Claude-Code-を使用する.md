@@ -8,6 +8,8 @@
 [Anthropic compatibility](https://docs.ollama.com/api/anthropic-compatibility)
 
 ```powershell
+ollama pull gpt-oss:20b
+
 # 作業用フォルダを作成して移動
 mkdir -p $HOME\ollama-claude
 cd $HOME\ollama-claude
