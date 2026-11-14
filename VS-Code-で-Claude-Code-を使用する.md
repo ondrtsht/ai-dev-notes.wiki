@@ -47,3 +47,18 @@ function claude-local {
     ollama launch claude --model $Model -- --dangerously-skip-permissions
 }
 ```
+
+```powershell
+# 作業用フォルダを作成して移動
+cd $HOME\ollama-claude
+
+@"
+FROM qwen3.8:27b
+PARAMETER num_ctx 16384
+PARAMETER temperature 0.2
+"@ | Out-File -FilePath Modelfile-qwen3.8 -Encoding utf8
+
+# 専用モデルをビルド
+ollama create qwen3.8-claude -f Modelfile-qwen3.8
+
+```
