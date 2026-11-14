@@ -56,9 +56,9 @@ cd $HOME\ollama-claude
 FROM qwen3.8:27b
 PARAMETER num_ctx 16384
 PARAMETER temperature 0.2
-"@ | Out-File -FilePath Modelfile-qwen3.8 -Encoding utf8
+"@ | Out-File -FilePath Modelfile-qwen38 -Encoding utf8
 
 # 専用モデルをビルド
-ollama create qwen3.8-claude -f Modelfile-qwen3.8
+ollama create qwen38-claude -f Modelfile-qwen38
 
 ```
